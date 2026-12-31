@@ -51,3 +51,10 @@ Encode docs.example.org 30,000 times per batch and verify one sample byte for by
 **4 + 7 + 3 label bytes → 18 wire bytes · 0.238 µs/op**
 
 [benchmark.py](benchmark.py) ran on Windows with Python 3.13. Timing is the median of seven batch means. The animation reveals the captured results in order.
+
+
+## Project background
+
+I worked on this DNS relay as an undergraduate at Beijing University of Posts and Telecommunications (BUPT).
+
+I kept early versions locally. The commit history begins in December 2026, when I organised the code and documentation and published them on GitHub.
