@@ -1,11 +1,53 @@
 # DNS-Relay-Server
 
-C 语言 UDP DNS 中继，包含本地解析表、缓存、上游转发及查询统计。此版本来自 5.0 源码目录。
+[English](README.en.md)　·　`c`  ·  `dns`  ·  `udp`  ·  `sockets`  ·  `multithreading`
 
-Windows MinGW 构建示例：
+多线程 UDP 中继先查缓存和本地记录，再转发未命中的 DNS 请求。可从域名编码器开始阅读报文处理逻辑。
 
-```sh
+<img src="media/demo.gif" alt="实测输出回放 · 模块测试" width="820">
+
+*实测输出回放 · 模块测试* · [静态截图](media/run.png)
+
+## 快速开始
+
+Windows 配合 MinGW GCC。先离线测试编码，再编译服务。仅在隔离网络内运行，检查端口和上游配置，准备 `dns_table.txt`。
+
+```shell
+python benchmark.py
+
 gcc dnsrelay.c dns_parser.c dns_table.c cache_hash.c -o dnsrelay.exe -lws2_32
 ```
 
-在工作目录放置 `dns_table.txt`，示例记录为 `example.test A 192.0.2.1`。启动前检查端口占用和上游配置，仅在隔离测试网络使用。
+代码入口　[`dns_parser.c`](dns_parser.c)　·　[中文使用说明](GUIDE.zh-CN.md)
+
+## 架构
+
+```mermaid
+flowchart LR
+C[UDP client] <--> W[Worker threads]
+W <--> P[DNS parser]
+W <--> H[Cache]
+W <--> T[Local table]
+W <--> U[Upstream DNS]
+```
+
+## 业务流程
+
+```mermaid
+flowchart TD
+A[Parse question] --> B{Cached?}
+B -->|Yes| E[Respond]
+B -->|No| D{Local record?}
+D -->|Yes| E
+D -->|No| F[Forward query] --> G{Reply?}
+G -->|Yes| E
+G -->|No| H[Timeout]
+```
+
+## 实验与边界
+
+每批编码 docs.example.org 30,000 次，逐字节校验一个样本。包含 ctypes 开销，未测网络延迟。
+
+**4 + 7 + 3 label bytes → 18 wire bytes · 0.238 µs/op**
+
+在 Windows、Python 3.13 下运行 [benchmark.py](benchmark.py)，取 7 批平均单次耗时的中位数。GIF 依次展示同一次实验的输出。
