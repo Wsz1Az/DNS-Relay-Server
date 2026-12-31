@@ -51,3 +51,10 @@ G -->|No| H[Timeout]
 **4 + 7 + 3 label bytes → 18 wire bytes · 0.238 µs/op**
 
 在 Windows、Python 3.13 下运行 [benchmark.py](benchmark.py)，取 7 批平均单次耗时的中位数。GIF 依次展示同一次实验的输出。
+
+
+## 项目背景
+
+我在北京邮电大学本科期间参与开发了这个 DNS 中继服务器。
+
+早期版本保存在本地。我于 2026 年 12 月整理并发布了代码和文档，仓库的提交记录从那时开始。
